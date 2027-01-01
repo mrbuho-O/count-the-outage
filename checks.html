@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before you book · Four consumer checks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#142f34;font:16px/1.5 system-ui,sans-serif}
+main{width:min(980px,92%);margin:auto}header,footer{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px 0;border-bottom:1px solid #bec7c0}
+header strong,small{font-size:13px;letter-spacing:.07em}a{color:#145c58;text-underline-offset:4px}
+h1{font:normal clamp(38px,6.6vw,72px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:28px 0 12px}
+h2{font-size:21px;margin:6px 0}p{margin:6px 0 16px}article{display:flex;flex-direction:column;min-width:0;background:white;border-radius:16px;border:1px solid #d6dbd5;padding:clamp(15px,3vw,26px)}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:16px;margin:24px 0}
+fieldset{display:flex;flex-wrap:wrap;gap:12px;border:0;padding:0;margin:auto 0 16px;min-width:0}label{display:grid;gap:6px;max-width:100%;font-size:14px}
+input,button{padding:10px;border:1px solid #849894;border-radius:8px;font:16px system-ui;background:white;color:inherit;max-width:100%}input[type=number]{width:95px}
+button{background:#183c3b;color:white;cursor:pointer}output{display:block;background:#e4f2e7;padding:15px;border-radius:10px;min-height:105px}output[data-state=no]{background:#ffead6}output[data-state=invalid]{background:#fce0e0}
+output b{display:block;margin-bottom:4px}footer{font-size:14px;border:0;border-top:1px solid #bec7c0;margin-top:24px}
+details{margin:24px 0}summary{cursor:pointer;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:white;padding:16px;border-radius:12px}</style>
+<main>
+<header><strong>MISSION 15 / CONSUMER AUTOMATION</strong><a href="https://github.com/mrbuho-O/count-the-outage/blob/013e44870bc9a0e252a22520369e1d83c5cae8f6/EVIDENCE.md">Live test notes</a></header>
+<h1>Before you book or buy</h1>
+<p>Change a date or a quantity. Watch a decision turn on a single condition. These four fictional examples run in your browser and are separate from the private evaluation questions.</p>
+<form>
+<section>
+<article><small>01 / RETURNS</small><h2>Can I still send it back?</h2>
+<p>Juniper Loom delivered curtains on April 2, 2027. Request a return within 28 calendar days after delivery. Approval is instant. Mail the parcel within seven days after approval. Both deadlines include the last day.</p>
+<fieldset><label>Request date<input id="request" type="date" min="2027-04-02" max="2027-12-31" required value="2027-04-30"></label>
+<label>Mailing date<input id="mail" type="date" min="2027-04-02" max="2027-12-31" required value="2027-05-07"></label></fieldset>
+<output id="returns"></output></article>
+<article><small>02 / STOCK</small><h2>How many lamps can I buy?</h2>
+<p>Low Tide lists SKU LT5 at the dock shop. A standing order for a ferry crew takes the first two lamps that arrive each morning. The shelf count is taken before this order is filled. Any balance is for sale individually.</p>
+<fieldset><label>Lamps on shelf<input type="number" id="shelf" required min="0" max="99" value="4"></label>
+<label>Lamps wanted<input type="number" id="want" required min="1" max="99" value="3"></label></fieldset>
+<output id="stock"></output></article>
+<article><small>03 / HOTEL</small><h2>Can I keep the same room?</h2>
+<p>On June 6, 2027, Brine House has rooms 5 and 8. On June 7 it has rooms 8 and 9. On June 8 only room 5 is free. Arrive June 6 and keep one room for the entire stay.</p>
+<fieldset><label>Nights from June 6<input type="number" id="nights" min="1" max="3" required value="2"></label></fieldset>
+<output id="hotel"></output></article>
+<article><small>04 / FLIGHT</small><h2>Can we take both flights?</h2>
+<p>On July 8, 2027, the connecting ticket CL1 + CL2 requires a confirmed seat on each flight for every traveler. The party must stay together. The listed counts are seats available to book now.</p>
+<fieldset><label>CL1 seats<input type="number" id="leg1" required min="0" max="99" value="6"></label>
+<label>CL2 seats<input type="number" id="leg2" required min="0" max="99" value="2"></label>
+<label>Travelers<input type="number" id="party" required min="1" max="99" value="2"></label></fieldset>
+<output id="air"></output></article>
+</section>
+<button type="reset">Reset all four examples</button>
+</form><details><summary>What the live return check could verify</summary>
+<p>On January 1, 2027, VeriReceipt Deterministic Oracle (6220) could not match the fictional retailer to a reviewed US merchant. It returned no window and verified neither date. That is a reasonable limit for a lookup service. The calculator above answers a different question by applying the terms supplied in the example.</p>
+<p>The other three panels are offline exercises. To replay this separate return request with a configured client and an approved test budget, use the arguments below. Routing and responses may change.</p>
+<pre>{
+  "at": "2027-01-01T15:44:28.781984+00:00",
+  "tool": "telegraph_ask",
+  "client": "mrbuho-mission15 1.0.0, MCP TypeScript SDK 1.29.0, Node 26.15.1",
+  "server": "2.4.5",
+  "network": "Sepolia, Anjoman escrow",
+  "arguments": {
+    "intent": "RETURN_POLICY_VERIFY_GENERAL",
+    "question": "Under only the supplied policy, what is the return window in days to request a return? May I request it on April 30 and mail it on May 7?",
+    "params": {
+      "retailer": "Fictional Juniper Loom. For curtains delivered April 2, 2027 the retailer gives 28 calendar days after delivery to request a free return. The parcel must be mailed within 7 days after approval. Approval is immediate."
+    },
+    "max_budget_usd": 0.01
+  },
+  "result": {
+    "retailer": "fictional juniper loom. for curtains delivered april 2, 2027 the retailer gives 28 calendar days after delivery to request a free return. the parcel must be mailed within 7 days after approval. approval is immediate.",
+    "return_window_days": null,
+    "conditions": [
+      "No reviewed exact US retailer binding; no external merchant policy page was fetched."
+    ],
+    "verified": false,
+    "sources": null
+  },
+  "provider": "VeriReceipt Deterministic Oracle (id 6220)",
+  "test_usdc": 0.01
+}</pre></details>
+<footer><a href="./">Check a service credit</a><a href="https://github.com/mrbuho-O/count-the-outage">Source and test notes</a><span>No live inventory or purchases</span></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const day=86400000
+function show(id,state,title,detail){
+ const o=el(id),b=document.createElement('b')
+ o.dataset.state=state===null?'invalid':state?'yes':'no'
+ b.textContent=title
+ o.replaceChildren(b,document.createTextNode(detail))
+}
+function run(id,fields,calculate){
+ const inputs=fields.map(el)
+ if(!inputs.every(x=>x.validity.valid&&Number.isFinite(x.valueAsNumber))){
+  show(id,null,'Check the inputs',inputs.find(x=>!x.validity.valid)?.validationMessage||'Fill in every field.')
+  return
+ }
+ show(id,...calculate(...inputs.map(x=>x.valueAsNumber)))
+}
+function update(){
+ run('returns',['request','mail'],(r,m)=>{
+  if(m<r)return [null,'Check the dates','The mailing date comes before the request.']
+  if(r>Date.UTC(2027,3,30))return [false,'Request too late','The 28-day request window closed on April 30. Mailing time cannot extend it.']
+  const due=r+7*day
+  return [m<=due,m<=due?'Both dates qualify':'Mailing too late','Request by April 30. With this approval, mail by '+new Date(due).toISOString().slice(0,10)+'.']
+ })
+ run('stock',['shelf','want'],(s,w)=>{
+  const q=Math.max(0,s-2)
+  return [q>=w,q===0?'Out of stock':q<w?'In stock, short of your order':'Order fits','Units for sale after the crew order: '+q+'. Requested: '+w+'.']
+ })
+ run('hotel',['nights'],n=>{
+  const rooms=[[5,8],[8,9],[5]].slice(0,n).reduce((a,b)=>a.filter(v=>b.includes(v)))
+  return [rooms.length>0,rooms.length?'Available for the whole stay':'No continuous stay',rooms.length?'Room options: '+rooms.join(', ')+'.':'Every night has a vacancy, but no room is free on all three nights.']
+ })
+ run('air',['leg1','leg2','party'],(a,b,p)=>{
+  const seats=Math.min(a,b)
+  return [seats>=p,seats>=p?'Party fits':'Party cannot book together','The smaller seat count limits complete tickets to '+seats+'. Requested: '+p+'.']
+ })
+}
+document.forms[0].addEventListener('input',update)
+document.forms[0].addEventListener('reset',()=>setTimeout(update,0))
+update()
+</script>
+</html>
