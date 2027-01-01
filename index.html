@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Count the outage · A service credit check</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ed;color:#142f34;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1120px,93%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid #bec7c0}header strong{letter-spacing:.08em;font-size:13px}header strong:before{content:'◴';font-size:23px;margin-right:8px;vertical-align:middle}
+h1{font:normal clamp(39px,6.6vw,78px)/1.07 Georgia,serif;letter-spacing:-.045em;margin:28px 0 12px}
+h2{font-size:20px;margin:0 0 12px}p{margin:6px 0 16px}button,input,textarea,select{font:inherit;border:1px solid #aeb9b5;color:inherit;background:white;border-radius:8px;padding:10px;max-width:100%}
+button{cursor:pointer;font-weight:600}button[aria-pressed=true],button:hover{background:#173f42;color:white}
+nav{display:flex;flex-wrap:wrap;gap:7px;margin:23px 0 16px}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #d97425;outline-offset:3px}
+.grid{display:grid;grid-template-columns:1.04fr 1fr;gap:14px}.card{border-radius:16px;padding:clamp(16px,2.4vw,30px);min-width:0;background:white;border:1px solid #d8ded8}
+.dark{color:#fcfcf4;background:#12373c;border:none}.dark small{color:#c3d6d5}
+small,.hint{font-size:14px;color:#425b60}label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}input,textarea,select{width:100%}
+textarea{font:15px/1.55 ui-monospace,monospace;resize:vertical;min-height:110px}
+.both{display:grid;grid-template-columns:1fr 1fr;gap:12px}.both>div{min-width:0}
+#pct{font-size:clamp(32px,5.4vw,64px);line-height:1.26;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+#verdict{font-size:22px;font-weight:650;color:#ffca88;margin:10px 0}#verdict.ok{color:#a7ead1}
+#bar{position:relative;margin:15px 0 4px;height:29px;background:#95dec9;border-radius:4px;overflow:hidden}
+#bar span{position:absolute;height:100%;min-width:1px;background:#ff985e}#bar .mask{background:repeating-linear-gradient(45deg,#52787c 0 3px,#c3d6d5 3px 6px)}
+dl{margin:20px 0}dl div{display:flex;justify-content:space-between;border-top:1px solid #45656a;padding:8px 0}dd{font-weight:600;margin:0;text-align:right}
+details{margin:16px 0}summary{cursor:pointer;font-weight:650}summary+p{margin-top:12px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}footer{margin:20px 0 32px}a{color:#135b54}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.dark{grid-row:1}nav button{flex:1 1 43%;font-size:14px}.both{gap:7px}header{gap:4px}#pct{font-size:clamp(30px,10vw,50px)}}
+</style>
+<main>
+<header><strong>COUNT THE OUTAGE</strong><small>Mission 15 · Consumer automation</small></header>
+<h1>Is a service credit worth asking for?</h1>
+<p>Check a day of home internet service against a contract. Try a case or change the log. All calculations stay on this device.</p>
+<nav aria-label="Example logs"><button>One outage</button><button>Duplicate reports</button><button>Maintenance</button><button>Rounding trap</button></nav>
+<div class="grid">
+<section class="card">
+<h2>Contract and evidence</h2>
+<small>28 December 2026 · UTC · 24 hours</small>
+<div class="both"><div><label for="target">Uptime goal (%)</label><input id="target" type="number" step="0.000001" min="0" max="100"></div>
+<div><label for="quorum">Sources needed</label><input id="quorum" type="number" min="1" max="20"></div></div>
+<label for="log">Outages and maintenance</label>
+<textarea spellcheck="false" rows="5" id="log" aria-describedby="help"></textarea>
+<small id="help">One source, start and end per line. Use 24-hour times with seconds. Use * for planned work. The end time is excluded.</small>
+<label for="policy">During planned work</label>
+<select id="policy"><option value="remove">Remove time from the contract clock</option><option value="credit">Count time as online</option><option value="count">Count outages as usual</option></select>
+<p class="hint" id="example"></p>
+<label for="reported">Provider uptime (%) ? optional</label>
+<input id="reported" inputmode="decimal" placeholder="Enter the reported uptime_pct">
+<small>Use the provider?s full precision. This checks the number against the log, to six decimal places.</small>
+</section>
+<section class="card dark" aria-live="polite">
+<small>Measured uptime</small><div id="pct"></div><div id="verdict"></div>
+<div id="result"><p id="reason"></p>
+<div id="bar" aria-hidden="true"></div><div class="row"><small>00:00</small><small>12:00</small><small>24:00</small></div>
+<small>Orange marks downtime. Stripes mark planned work treated separately. Tiny spans have a one-pixel minimum.</small>
+<dl><div><dt>Contract clock</dt><dd id="total"></dd></div><div><dt>Counted downtime</dt><dd id="lost"></dd></div><div><dt>Whole seconds allowed</dt><dd id="budget"></dd></div></dl>
+<p id="compare"></p><details><summary>Inspect the counted intervals</summary><pre id="trace"></pre></details>
+</div>
+<small>No claim is sent. Check the actual contract, documentation and filing deadline before contacting a provider.</small>
+</section>
+</div>
+<details class="card"><summary>How to check the result</summary>
+<p>Each second counts once. Reports from the same source count as one vote even if they overlap. A service is down when enough different sources report failure. The maintenance setting determines whether those seconds count as online, outside the period, or ordinary service.</p>
+<p>Divide online seconds by the contract clock. Compare the exact fraction to the goal before rounding. With a 99.9% target, a day allows 86.4 seconds of downtime. Change the rounding example from 87 seconds to 86. Both display as 99.90% to two places, but only 86 passes.</p>
+<p>This local demonstration assumes complete logs. It cannot verify missing records, operator identity or eligibility for a payment. Use unique source names for independent monitors. A source mentioned only in a maintenance line provides no outage evidence.</p>
+</details>
+<footer><small>Original public examples · No upload or wallet connection</small><a href="https://github.com/telegraphprotocol/bounties/issues/203">Mission discussion</a></footer>
+</main>
+<script>
+'use strict';
+const cases=[
+ ['99.9',1,'router 03:00:00 03:36:00','count','A single confirmed outage lasts 36 minutes.'],
+ ['99',2,'router 09:00:00 09:30:00\nrouter 09:01:00 09:25:00\nprobe 09:20:00 09:45:00','count','Two reports from one router still count as one source. Only ten minutes have independent confirmation.'],
+ ['99',1,'line 05:00:00 06:14:00\n* 05:00:00 06:00:00','remove','Change the maintenance setting. Fourteen minutes meets the goal over 24 hours but misses it over 23.'],
+ ['99.9',1,'router 12:00:00 12:01:27','count','Try ending at 12:01:26. One second changes the decision.']
+];
+function compute(target,quorum,log,policy){
+ if(!/^\d{1,3}(\.\d{1,6})?$/.test(target)||+target>100)throw Error('Use a goal from 0 to 100 with up to six decimal places.');
+ if(!Number.isInteger(quorum)||quorum<1||quorum>20)throw Error('Choose a whole number of sources from 1 to 20.');
+ if(!['remove','credit','count'].includes(policy))throw Error('Select the contract rule.');
+ function time(t){
+  if(t==='24:00:00')return 86400;
+  if(!/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(t))throw Error('Use hours, minutes and seconds for each UTC time.');
+  return t.split(':').reduce((n,x)=>60*n+Number(x),0);
+ }
+ const lines=log.trim().split(/\r?\n/).filter(s=>s.trim());
+ if(lines.length>200)throw Error('Use up to 200 rows per day.');
+ const names=new Set(),ends=new Set([0,86400]);
+ const events=lines.map((s,i)=>{
+  const fields=s.trim().split(/\s+/),name=fields[0];
+  if(fields.length!==3)throw Error('Check the three fields on line '+(i+1)+'.');
+  const a=time(fields[1]),b=time(fields[2]);
+  if(a>=b)throw Error('End each interval after it starts. Split overnight outages at midnight.');
+  if(name!=='*')names.add(name);
+  ends.add(a);ends.add(b);return {name,a,b};
+ });
+ if(names.size<quorum)throw Error('Too few distinct sources to check this contract.');
+ const points=[...ends].sort((a,b)=>a-b),parts=[];
+ let lost=0,total=86400;
+ for(let i=1;i<points.length;i++){
+  const a=points[i-1],b=points[i],seen=new Set(events.filter(e=>e.a<=a&&e.b>=b).map(e=>e.name));
+  const mask=seen.delete('*')&&policy!=='count';
+  if(mask&&policy==='remove')total-=b-a;
+  if(!mask&&seen.size<quorum)continue;
+  if(!mask)lost+=b-a;
+  const last=parts[parts.length-1];
+  if(last&&last.mask===mask&&last.b===a)last.b=b;
+  else parts.push({a,b,mask});
+ }
+ if(!total)throw Error('No time remains to measure.');
+ const scaled=Math.round(Number(target)*1000000);
+ const budget=Math.floor(total*(100000000-scaled)/100000000);
+ const millionths=Math.floor(((total-lost)*100000000*2+total)/(total*2));
+ return {lost,total,budget,parts,met:lost<=budget,pct:(millionths/1000000).toFixed(6)};
+}
+const by=id=>document.getElementById(id);
+function clock(t){return [Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function render(){
+ by('result').hidden=true;by('verdict').className='';by('pct').textContent='Check log';
+ try{
+  const v=compute(by('target').value,+by('quorum').value,by('log').value,by('policy').value);
+  by('pct').textContent=v.pct+'%';
+  by('verdict').textContent=v.met?'Goal met':'Review for a service credit';
+  by('verdict').className=v.met?'ok':'';
+  by('reason').textContent=v.met?'The log is within the allowed downtime.':'Keep the outage log and the terms that applied that day. Downtime exceeded the allowance.';
+  by('total').textContent=clock(v.total);by('lost').textContent=clock(v.lost);by('budget').textContent=v.budget+' s';
+  by('bar').replaceChildren();
+  by('trace').textContent=v.parts.map(p=>clock(p.a)+' – '+clock(p.b)+(p.mask?'  Planned':'  Down')).join('\n')||'No counted outages.';
+  for(const p of v.parts){const s=document.createElement('span');s.style.left=p.a/864+'%';s.style.width=(p.b-p.a)/864+'%';if(p.mask)s.className='mask';by('bar').append(s)}
+  const answer=by('reported').value.trim().replace(',','.');
+  by('compare').textContent=answer===''?'':!/^\d{1,3}(\.\d{1,6})?$/.test(answer)||Number(answer)>100?'Enter a valid percentage with up to six decimal places.':Number(answer)===Number(v.pct)?'The reported percentage matches this log.':'The reported percentage differs. Check time coverage and rounding before relying on it.';
+  by('result').hidden=false;
+ }catch(e){by('verdict').textContent=e.message}
+}
+const buttons=[...document.querySelectorAll('nav button')];
+function select(i){
+ by('reported').value='';
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+ [by('target').value,by('quorum').value,by('log').value,by('policy').value,by('example').textContent]=cases[i];render()
+}
+buttons.forEach((b,i)=>b.onclick=()=>select(i));
+document.querySelectorAll('input,textarea,select').forEach(el=>el.oninput=()=>{if(el.id==='reported'){render();return}buttons.forEach(b=>b.setAttribute('aria-pressed','false'));by('example').textContent='Custom log';render()});
+select(0);
+</script>
+</html>
