@@ -4,6 +4,12 @@
 
 A home internet customer has two questions. Does the recorded downtime cross the contract threshold? Does a reported uptime figure agree with the log? The calculator answers both before the customer spends time gathering evidence for a claim.
 
+## Mission 15 update
+
+The first submission on January 1 covered one item. By 18:00 UTC on January 1, 2027, Anjoman showed 120 distinct items submitted for review. Review and prize decisions are pending.
+
+[Read three live Telegraph checks](EVIDENCE.md) or [try four travel and shopping examples](https://mrbuho-o.github.io/count-the-outage/checks.html). These public examples are separate from the private submissions.
+
 ## A two-minute walkthrough
 
 1. Open **One outage**. A 36-minute interruption leaves 1,404 of 1,440 minutes online. That is 97.5%, below the 99.9% target. Type 97.5 in the provider field, then try 99. The second answer still points to a missed target, but it misstates the uptime.
